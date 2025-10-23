@@ -1,13 +1,11 @@
 name: Publish release
 on:
-  workflow_dispatch:
-    inputs:
-      tag:
-        required: true
-        description: Existing tag
-      release_name:
-        required: true
-        description: Release name
+  push:
+    tags:
+      - '*'
+
+permissions:
+  contents: write
 
 jobs:
   release:
@@ -29,23 +27,13 @@ jobs:
     - name: Create archive
       run: tar -cf ipvs-nlb-linux-amd64.tar.xz ./ipvs-nlb
 
-    - name: Create Draft Release
-      id: create_release
-      uses: actions/create-release@v1
+    - uses: softprops/action-gh-release@v2
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
-        tag_name: ${{ github.event.inputs.tag }}
-        release_name: ${{ github.event.inputs.release_name }}
-        draft: false
+        name: ${{ github.ref_name }}
+        tag: ${{ github.ref_name }}
         prerelease: true
-
-    - uses: actions/upload-release-asset@v1.0.1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./ipvs-nlb-linux-amd64.tar.xz
-        asset_name: ipvs-nlb-linux-amd64.tar.xz
-        asset_content_type: application/octet-stream
+        files:
+          - ./ipvs-nlb-linux-amd64.tar.xz
 
