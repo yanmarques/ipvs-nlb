@@ -34,6 +34,5 @@ jobs:
         name: ${{ github.ref_name }}
         tag: ${{ github.ref_name }}
         prerelease: true
-        files:
-          - ./ipvs-nlb-linux-amd64.tar.xz
+        files: ./ipvs-nlb-linux-amd64.tar.xz
 
